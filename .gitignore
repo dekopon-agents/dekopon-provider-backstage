@@ -1,0 +1,6 @@
+target/
+backstage-provider.wasm
+backstage-provider.wasm.sha256
+backstage-provider.cdx.json
+component.wit
+component-imports.txt
