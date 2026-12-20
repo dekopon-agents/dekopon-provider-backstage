@@ -1,16 +1,17 @@
 # Backstage provider for Dekopon
 
-`backstage` gives agents read-only access to the scientist.com knowledge base in Backstage: semantic retrieval over TechDocs, keyword search, whole doc pages and the software catalog. Each capability is one `POST <baseUrl>/api/<plugin>/.backstage/actions/v1/actions/<plugin>:<action>/invoke` with the input as the JSON body; stdout is the action's unwrapped `output` followed by a newline. The guest sets no `Authorization` header: the broker signs a per-call token for the route.
+`backstage` gives agents read-only access to the scientist.com knowledge base in Backstage: semantic retrieval over TechDocs, keyword search, a listing of every doc, whole doc pages and the software catalog. Each capability is one `POST <baseUrl>/api/<plugin>/.backstage/actions/v1/actions/<plugin>:<action>/invoke` with the input as the JSON body; stdout is the action's unwrapped `output` followed by a newline. The guest sets no `Authorization` header: the broker signs a per-call token for the route.
 
 | capability | command | action |
 |---|---|---|
 | `backstage.retrieve` | `backstage retrieve QUERY… [--limit N] [--entity REF]` | `knowledge-rag:retrieve` |
 | `backstage.search` | `backstage search TERM… [--type T]… [--filter K=V]… [--cursor C]` | `knowledge:search` |
+| `backstage.list_docs` | `backstage list-docs [REF] [--under FOLDER] [--match TEXT]` | `knowledge:list-docs` |
 | `backstage.read_doc` | `backstage read-doc REF [PATH]` | `knowledge:read-doc` |
 | `backstage.get_entity` | `backstage get-entity REF` | `knowledge:get-entity` |
 | `backstage.find_entities` | `backstage find-entities [--filter K=V]… [--filter-json JSON] [--text T] [--field F]… [--limit N] [--cursor C]` | `knowledge:find-entities` |
 
-All five are `ReadOnly`, `Low` risk. Backstage validates the input; a 400 fails as `invalid-input`, 401 `unauthorized`, 403 `forbidden`, 404 `not-found`, 429 `rate-limited`, anything else `upstream-error`, each carrying Backstage's error message. The embedded [backstage-knowledge skill](skills/backstage-knowledge/SKILL.md) teaches the flow: retrieve first, read the hits whole, search for exact strings, the catalog for owners and systems.
+All six are `ReadOnly`, `Low` risk. Backstage validates the input; a 400 fails as `invalid-input`, 401 `unauthorized`, 403 `forbidden`, 404 `not-found`, 429 `rate-limited`, anything else `upstream-error`, each carrying Backstage's error message. The embedded [backstage-knowledge skill](skills/backstage-knowledge/SKILL.md) teaches the flow: retrieve first, list the docs to survey them, read the hits whole, search for exact strings, the catalog for owners and systems.
 
 ## Operator contract
 

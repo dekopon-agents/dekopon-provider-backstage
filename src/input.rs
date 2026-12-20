@@ -55,6 +55,24 @@ pub struct SearchInput {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+pub struct ListDocsInput {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(
+        description = "Only this entity's pages, as kind:namespace/name, e.g. component:default/rx-app"
+    )]
+    pub entity: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(description = "Only pages inside this folder, at any depth, e.g. guides")]
+    pub folder: Option<String>,
+    #[serde(default, rename = "match", skip_serializing_if = "Option::is_none")]
+    #[schemars(
+        description = "Only pages whose entity or path contains this text, ignoring case, e.g. deploy"
+    )]
+    pub matching: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct ReadDocInput {
     #[schemars(description = ENTITY)]
     pub entity: String,

@@ -1,7 +1,7 @@
 use crate::input::{EntityFilter, FilterValue, Filters, SearchType};
 use crate::{
-    Backstage, FindEntities, FindEntitiesInput, GetEntity, GetEntityInput, ReadDoc, ReadDocInput,
-    Retrieve, RetrieveInput, Search, SearchInput,
+    Backstage, FindEntities, FindEntitiesInput, GetEntity, GetEntityInput, ListDocs, ListDocsInput,
+    ReadDoc, ReadDocInput, Retrieve, RetrieveInput, Search, SearchInput,
 };
 use clap::{Args as ClapArgs, Parser, Subcommand};
 use dekopon_provider_sdk::provider::{Proposal, Usage};
@@ -11,6 +11,10 @@ const FLOW: &str = "\
 Start with retrieve, then read the best hits whole:
   backstage retrieve 'how do we deploy rx to production'
   backstage read-doc component:default/rx-app guides/deploy.md
+Use list-docs to see what exists, whole or by component, folder or name:
+  backstage list-docs
+  backstage list-docs component:default/rx-app --under guides
+  backstage list-docs --match deploy
 Use search for exact names and error strings, and the catalog for owners and systems:
   backstage search 'PG::ConnectionBad'
   backstage get-entity component:default/rx-app
@@ -36,6 +40,8 @@ enum Verb {
     Retrieve(RetrieveArgs),
     #[command(about = "Keyword search over TechDocs and the catalog, for exact names and strings")]
     Search(SearchArgs),
+    #[command(about = "List every TechDocs page, or only one entity's, a folder's or a name's")]
+    ListDocs(ListDocsArgs),
     #[command(about = "Read one TechDocs page as Markdown, or list an entity's pages")]
     ReadDoc(ReadDocArgs),
     #[command(about = "Fetch one catalog entity by its kind:namespace/name reference")]
@@ -80,6 +86,27 @@ struct SearchArgs {
     filter: Vec<(String, String)>,
     #[arg(long, help = "nextCursor from the previous page")]
     cursor: Option<String>,
+}
+
+#[derive(ClapArgs)]
+struct ListDocsArgs {
+    #[arg(
+        value_name = "REF",
+        help = "Only this entity's pages, e.g. component:default/rx-app"
+    )]
+    entity: Option<String>,
+    #[arg(
+        long = "under",
+        value_name = "FOLDER",
+        help = "Only pages inside this folder, at any depth, e.g. guides"
+    )]
+    folder: Option<String>,
+    #[arg(
+        long = "match",
+        value_name = "TEXT",
+        help = "Only pages whose entity or path contains this text, ignoring case"
+    )]
+    matching: Option<String>,
 }
 
 #[derive(ClapArgs)]
@@ -171,6 +198,11 @@ pub fn propose(args: Args, _stdin_piped: bool) -> Result<Proposal<Backstage>, Us
             types: nonempty(a.types),
             filters: filter(a.filter),
             cursor: a.cursor,
+        }),
+        Verb::ListDocs(a) => Proposal::to::<ListDocs>(ListDocsInput {
+            entity: a.entity,
+            folder: a.folder,
+            matching: a.matching,
         }),
         Verb::ReadDoc(a) => Proposal::to::<ReadDoc>(ReadDocInput {
             entity: a.entity,

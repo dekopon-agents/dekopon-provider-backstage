@@ -98,7 +98,7 @@ pub(crate) fn status(status: u16, body: &[u8]) -> ProviderError {
         ),
         404 => (
             Code::new("not-found"),
-            "backstage found nothing at that reference; check the entity and path against a retrieve, search or read_doc listing",
+            "backstage found nothing at that reference; check the entity and path against a list_docs or retrieve result",
         ),
         429 => (
             Code::new("rate-limited"),
