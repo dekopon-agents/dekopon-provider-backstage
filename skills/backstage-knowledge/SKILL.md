@@ -30,12 +30,13 @@ backstage list-docs --match deploy
 ```
 
 The listing is complete and comes in one answer. Each page carries `entity`,
-`path`, `url`, `size` in bytes and `lastModified`, and `total` counts the pages
-returned. `--match` looks at entity names and paths, not at page text.
+`path`, `url` and `size` in bytes, and `total` counts the pages returned.
+`--match` looks at entity names and paths, not at page text. Nothing here says
+when a page was last edited.
 
 Reading every page costs roughly a token per four bytes, more than 200,000
-tokens for the whole knowledge base. Shortlist by name, size and date, then read
-the shortlist. When you judge or compare docs, say how many you listed and how
+tokens for the whole knowledge base. Shortlist by name and size, then read the
+shortlist. When you judge or compare docs, say how many you listed and how
 many you read in full.
 
 ## Read the hits whole

@@ -76,7 +76,7 @@ fn each_capability_posts_its_action_and_prints_the_unwrapped_output() {
             "backstage.list_docs",
             json!({"entity":"component:default/rx-app","folder":"guides","match":"deploy"}),
             "/api/knowledge/.backstage/actions/v1/actions/knowledge:list-docs/invoke",
-            json!({"docs":[{"entity":"component:default/rx-app","path":"guides/deploy.md","url":"https://backstage.scientist.com/docs/default/component/rx-app/guides/deploy","size":5120,"lastModified":"2026-12-17T19:06:12.000Z"}],"total":1}),
+            json!({"docs":[{"entity":"component:default/rx-app","path":"guides/deploy.md","url":"https://backstage.scientist.com/docs/default/component/rx-app/guides/deploy","size":5120}],"total":1}),
         ),
         (
             "backstage.read_doc",

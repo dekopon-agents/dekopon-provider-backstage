@@ -101,7 +101,7 @@ capability!(
     "knowledge",
     "list-docs",
     ListDocsInput,
-    "List every TechDocs page with its entity, path, url, size in bytes and last-modified date; narrow by entity, folder or name. The whole knowledge base fits in one answer, so start here to survey, count or compare docs, and read pages with read_doc."
+    "List every TechDocs page with its entity, path, url and size in bytes; narrow by entity, folder or name. The whole knowledge base fits in one answer, so start here to survey, count or compare docs, and read pages with read_doc."
 );
 capability!(
     ReadDoc,
