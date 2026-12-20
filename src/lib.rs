@@ -11,7 +11,9 @@ use dekopon_provider_sdk::provider::{
 };
 use dekopon_provider_sdk::{EffectKind, RiskLevel};
 use error::ProviderError;
-use input::{FindEntitiesInput, GetEntityInput, ReadDocInput, RetrieveInput, SearchInput};
+use input::{
+    FindEntitiesInput, GetEntityInput, ListDocsInput, ReadDocInput, RetrieveInput, SearchInput,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::io::Write;
@@ -32,6 +34,7 @@ fn default_base() -> Base {
 pub struct Backstage;
 pub struct Retrieve;
 pub struct Search;
+pub struct ListDocs;
 pub struct ReadDoc;
 pub struct GetEntity;
 pub struct FindEntities;
@@ -39,9 +42,9 @@ pub struct FindEntities;
 impl Provider for Backstage {
     const ID: &'static str = "backstage";
     const COMMAND_WORDS: &'static [&'static str] = &["backstage"];
-    const DESCRIPTION: &'static str = "Read-only scientist.com knowledge base in Backstage: semantic TechDocs retrieval, keyword search, whole doc pages and the software catalog";
+    const DESCRIPTION: &'static str = "Read-only scientist.com knowledge base in Backstage: semantic TechDocs retrieval, keyword search, a listing of every doc, whole doc pages and the software catalog";
     type Args = commands::Args;
-    type Capabilities = (Retrieve, Search, ReadDoc, GetEntity, FindEntities);
+    type Capabilities = (Retrieve, Search, ListDocs, ReadDoc, GetEntity, FindEntities);
 
     fn propose(args: Self::Args, stdin_piped: bool) -> Result<Proposal<Self>, Usage> {
         commands::propose(args, stdin_piped)
@@ -93,12 +96,20 @@ capability!(
     "Keyword search over TechDocs and the software catalog. Use it for exact names, identifiers and error strings that retrieve misses, or to find catalog entities by name; page with the returned nextCursor."
 );
 capability!(
+    ListDocs,
+    "list_docs",
+    "knowledge",
+    "list-docs",
+    ListDocsInput,
+    "List every TechDocs page with its entity, path, url, size in bytes and last-modified date; narrow by entity, folder or name. The whole knowledge base fits in one answer, so start here to survey, count or compare docs, and read pages with read_doc."
+);
+capability!(
     ReadDoc,
     "read_doc",
     "knowledge",
     "read-doc",
     ReadDocInput,
-    "Read one TechDocs page as raw Markdown, by the entity and path a retrieve or search hit names. Without a path, list that entity's page paths."
+    "Read one TechDocs page as raw Markdown, by the entity and path a list_docs or retrieve result names. Without a path, list that entity's page paths."
 );
 capability!(
     GetEntity,

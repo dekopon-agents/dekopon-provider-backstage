@@ -1,6 +1,6 @@
 ---
 name: backstage-knowledge
-description: Answer questions about scientist.com systems, services and practices from the Backstage knowledge base. Retrieve passages first, read the best pages whole, and use the catalog for owners and systems.
+description: Answer questions about scientist.com systems, services and practices from the Backstage knowledge base. Retrieve passages first, list every doc to survey or compare them, read the best pages whole, and use the catalog for owners and systems.
 ---
 
 # Backstage knowledge
@@ -18,6 +18,26 @@ passages answer the question, cite each `url` and stop. Narrow to one entity's
 docs with `--entity component:default/rx-app`; ask for more passages with
 `--limit` (up to 25) before rephrasing.
 
+## List what exists
+
+For "what docs are there", "how many", "the best" or "all of them", retrieval is
+the wrong tool: it only returns pages that resemble the query. List them:
+
+```sh
+backstage list-docs
+backstage list-docs component:default/rx-app --under guides
+backstage list-docs --match deploy
+```
+
+The listing is complete and comes in one answer. Each page carries `entity`,
+`path`, `url`, `size` in bytes and `lastModified`, and `total` counts the pages
+returned. `--match` looks at entity names and paths, not at page text.
+
+Reading every page costs roughly a token per four bytes, more than 200,000
+tokens for the whole knowledge base. Shortlist by name, size and date, then read
+the shortlist. When you judge or compare docs, say how many you listed and how
+many you read in full.
+
 ## Read the hits whole
 
 A passage is a fragment. When the answer depends on surrounding steps, tables
@@ -29,8 +49,8 @@ backstage read-doc component:default/rx-app guides/deploy.md
 ```
 
 Omit the path to list an entity's pages, then read only the ones that matter.
-A not-found answer means the reference or path is wrong: copy them from a hit
-rather than guessing.
+A not-found answer means the reference or path is wrong: copy them from a
+listing or a hit rather than guessing.
 
 ## Search for exact strings
 

@@ -31,7 +31,7 @@ fn scripted(response: Response) -> Native<Backstage> {
 }
 
 #[test]
-fn manifest_declares_five_read_only_low_risk_capabilities() {
+fn manifest_declares_six_read_only_low_risk_capabilities() {
     let manifest = provider::manifest::<Backstage>().unwrap();
     assert_eq!(manifest.id.as_str(), "backstage");
     assert_eq!(manifest.command_words, ["backstage"]);
@@ -44,6 +44,7 @@ fn manifest_declares_five_read_only_low_risk_capabilities() {
         [
             "backstage.retrieve",
             "backstage.search",
+            "backstage.list_docs",
             "backstage.read_doc",
             "backstage.get_entity",
             "backstage.find_entities"
@@ -70,6 +71,12 @@ fn each_capability_posts_its_action_and_prints_the_unwrapped_output() {
             json!({"term":"PG::ConnectionBad","types":["techdocs"],"filters":{"kind":"component","name":["rx-app","rx-reveal"]},"cursor":"c2"}),
             "/api/knowledge/.backstage/actions/v1/actions/knowledge:search/invoke",
             json!({"results":[{"type":"techdocs","title":"Database errors","text":"PG::ConnectionBad means…","location":"/docs/default/component/rx-app/db","url":"https://backstage.scientist.com/docs/default/component/rx-app/db","rank":1}],"nextCursor":"c3"}),
+        ),
+        (
+            "backstage.list_docs",
+            json!({"entity":"component:default/rx-app","folder":"guides","match":"deploy"}),
+            "/api/knowledge/.backstage/actions/v1/actions/knowledge:list-docs/invoke",
+            json!({"docs":[{"entity":"component:default/rx-app","path":"guides/deploy.md","url":"https://backstage.scientist.com/docs/default/component/rx-app/guides/deploy","size":5120,"lastModified":"2026-12-17T19:06:12.000Z"}],"total":1}),
         ),
         (
             "backstage.read_doc",
@@ -168,6 +175,19 @@ fn verbs_propose_the_capability_inputs() {
             "backstage.search",
             json!({"term":"PG::ConnectionBad","types":["software-catalog"],"filters":{"kind":"component","name":["rx-app","rx-reveal"]},"cursor":"c2"}),
         ),
+        (vec!["list-docs"], "backstage.list_docs", json!({})),
+        (
+            vec![
+                "list-docs",
+                "component:default/rx-app",
+                "--under",
+                "guides/",
+                "--match",
+                "deploy",
+            ],
+            "backstage.list_docs",
+            json!({"entity":"component:default/rx-app","folder":"guides/","match":"deploy"}),
+        ),
         (
             vec!["read-doc", "component:default/rx-app", "guides/deploy.md"],
             "backstage.read_doc",
@@ -250,6 +270,7 @@ fn unknown_fields_never_reach_backstage() {
     for (capability, input) in [
         ("backstage.retrieve", json!({"query":"q","topK":3})),
         ("backstage.search", json!({"term":"q","types":["groups"]})),
+        ("backstage.list_docs", json!({"pathPrefix":"guides"})),
         ("backstage.read_doc", json!({"path":"index.md"})),
         (
             "backstage.get_entity",
@@ -290,7 +311,7 @@ fn backstage_errors_map_to_named_failures_with_its_message() {
             404,
             json!({"error":{"name":"NotFoundError","message":"No page guides/x.md for component:default/rx-app"}}),
             "not-found",
-            "backstage found nothing at that reference; check the entity and path against a retrieve, search or read_doc listing (404: No page guides/x.md for component:default/rx-app)",
+            "backstage found nothing at that reference; check the entity and path against a list_docs or retrieve result (404: No page guides/x.md for component:default/rx-app)",
         ),
         (
             502,

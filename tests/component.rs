@@ -10,9 +10,10 @@ fn component() -> PathBuf {
         .into()
 }
 
-const CALLS: [(&str, &str); 5] = [
+const CALLS: [(&str, &str); 6] = [
     ("backstage.retrieve", "knowledge-rag:retrieve"),
     ("backstage.search", "knowledge:search"),
+    ("backstage.list_docs", "knowledge:list-docs"),
     ("backstage.read_doc", "knowledge:read-doc"),
     ("backstage.get_entity", "knowledge:get-entity"),
     ("backstage.find_entities", "knowledge:find-entities"),
@@ -22,6 +23,7 @@ fn input(capability: &str) -> Value {
     match capability {
         "backstage.retrieve" => json!({"query":"deploy rx","limit":2}),
         "backstage.search" => json!({"term":"rx-app","types":["software-catalog"]}),
+        "backstage.list_docs" => json!({"match":"deploy"}),
         "backstage.read_doc" => json!({"entity":"component:default/rx-app","path":"index.md"}),
         "backstage.get_entity" => json!({"entity":"component:default/rx-app"}),
         _ => json!({"filter":{"kind":"component"},"limit":1}),
@@ -118,6 +120,7 @@ fn root_help_lists_the_verbs_and_the_retrieve_first_flow() {
     for verb in [
         "retrieve",
         "search",
+        "list-docs",
         "read-doc",
         "get-entity",
         "find-entities",

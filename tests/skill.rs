@@ -25,7 +25,7 @@ fn every_command_in_the_skill_proposes_a_capability() {
         .lines()
         .filter_map(|line| line.strip_prefix("backstage "))
         .collect();
-    assert_eq!(commands.len(), 6);
+    assert_eq!(commands.len(), 9);
     for command in commands {
         let argv = shell_words(command);
         assert!(
