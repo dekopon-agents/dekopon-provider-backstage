@@ -5,10 +5,10 @@ use dekopon_provider_sdk_testkit::{Harness, HarnessError, HttpScript, conformanc
 use serde_json::{Value, json};
 use std::path::PathBuf;
 
-fn component() -> PathBuf {
+fn component() -> Result<PathBuf, &'static str> {
     std::env::var_os("DEKOPON_PROVIDER_COMPONENT")
-        .expect("build component and set DEKOPON_PROVIDER_COMPONENT")
-        .into()
+        .map(PathBuf::from)
+        .ok_or("build component and set DEKOPON_PROVIDER_COMPONENT")
 }
 
 const CALLS: [(&str, &str); 6] = [
@@ -33,7 +33,7 @@ fn input(capability: &str) -> Value {
 
 #[test]
 fn real_component_conforms_and_denies_ungranted_http() -> Result<(), Box<dyn std::error::Error>> {
-    let path = component();
+    let path = component()?;
     conformance::<Backstage>(&path)?;
     for (capability, _) in CALLS {
         let err = Harness::<Backstage>::get(&path)
@@ -55,9 +55,10 @@ fn real_component_conforms_and_denies_ungranted_http() -> Result<(), Box<dyn std
 #[test]
 fn real_component_invokes_each_action_once_and_unwraps_its_output()
 -> Result<(), Box<dyn std::error::Error>> {
+    let path = component()?;
     for (capability, action) in CALLS {
         let output = json!({"capability": capability, "results": []});
-        let run = Harness::<Backstage>::get(component()).http(HttpScript::new(
+        let run = Harness::<Backstage>::get(&path).http(HttpScript::new(
             "localhost",
             "POST",
             Response {
@@ -96,13 +97,14 @@ fn real_component_invokes_each_action_once_and_unwraps_its_output()
 
 #[test]
 fn real_component_rejects_invalid_settings_before_http() -> Result<(), Box<dyn std::error::Error>> {
+    let path = component()?;
     for settings in [
         json!({"baseUrl":"backstage.example.test"}),
         json!({"baseUrl":"https://backstage.example.test?x=1"}),
         json!({"baseUrl":null}),
         json!({"baseUrl":"https://backstage.example.test","token":"x"}),
     ] {
-        let run = Harness::<Backstage>::get(component())
+        let run = Harness::<Backstage>::get(&path)
             .settings(settings)
             .call("backstage.get_entity", input("backstage.get_entity"))?;
         assert_ne!(run.status, 0);
