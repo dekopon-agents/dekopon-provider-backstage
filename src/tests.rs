@@ -26,8 +26,12 @@ fn reply(status: u16, body: Value) -> Response {
     }
 }
 
+fn configured() -> Native<Backstage> {
+    Native::<Backstage>::new().settings(json!({"baseUrl":"https://backstage.example.test/proxy/"}))
+}
+
 fn scripted(response: Response) -> Native<Backstage> {
-    Native::<Backstage>::new().http(HttpScript::new("backstage.scientist.com", "POST", response))
+    configured().http(HttpScript::new("backstage.example.test", "POST", response))
 }
 
 #[test]
@@ -62,33 +66,33 @@ fn each_capability_posts_its_action_and_prints_the_unwrapped_output() {
     for (capability, input, path, output) in [
         (
             "backstage.retrieve",
-            json!({"query":"how do we deploy rx","limit":3,"entity":"component:default/rx-app"}),
+            json!({"query":"how do we deploy orchard","limit":3,"entity":"component:default/orchard-web"}),
             "/api/knowledge-rag/.backstage/actions/v1/actions/knowledge-rag:retrieve/invoke",
-            json!({"results":[{"score":0.82,"text":"Deploys go through Argo.","entity":"component:default/rx-app","path":"guides/deploy.md","url":"https://backstage.scientist.com/docs/default/component/rx-app/guides/deploy","location":"s3://scientist-techdocs/_source/component/rx-app/guides/deploy.md"}]}),
+            json!({"results":[{"score":0.82,"text":"Deploys go through Argo.","entity":"component:default/orchard-web","path":"guides/deploy.md","url":"https://backstage.example.test/docs/default/component/orchard-web/guides/deploy","location":"s3://example-orchard-techdocs/_source/component/orchard-web/guides/deploy.md"}]}),
         ),
         (
             "backstage.search",
-            json!({"term":"PG::ConnectionBad","types":["techdocs"],"filters":{"kind":"component","name":["rx-app","rx-reveal"]},"cursor":"c2"}),
+            json!({"term":"PG::ConnectionBad","types":["techdocs"],"filters":{"kind":"component","name":["orchard-web","orchard-api"]},"cursor":"c2"}),
             "/api/knowledge/.backstage/actions/v1/actions/knowledge:search/invoke",
-            json!({"results":[{"type":"techdocs","title":"Database errors","text":"PG::ConnectionBad means…","location":"/docs/default/component/rx-app/db","url":"https://backstage.scientist.com/docs/default/component/rx-app/db","rank":1}],"nextCursor":"c3"}),
+            json!({"results":[{"type":"techdocs","title":"Database errors","text":"PG::ConnectionBad means…","location":"/docs/default/component/orchard-web/db","url":"https://backstage.example.test/docs/default/component/orchard-web/db","rank":1}],"nextCursor":"c3"}),
         ),
         (
             "backstage.list_docs",
-            json!({"entity":"component:default/rx-app","folder":"guides","match":"deploy"}),
+            json!({"entity":"component:default/orchard-web","folder":"guides","match":"deploy"}),
             "/api/knowledge/.backstage/actions/v1/actions/knowledge:list-docs/invoke",
-            json!({"docs":[{"entity":"component:default/rx-app","path":"guides/deploy.md","url":"https://backstage.scientist.com/docs/default/component/rx-app/guides/deploy","size":5120}],"total":1}),
+            json!({"docs":[{"entity":"component:default/orchard-web","path":"guides/deploy.md","url":"https://backstage.example.test/docs/default/component/orchard-web/guides/deploy","size":5120}],"total":1}),
         ),
         (
             "backstage.read_doc",
-            json!({"entity":"component:default/rx-app","path":"guides/deploy.md"}),
+            json!({"entity":"component:default/orchard-web","path":"guides/deploy.md"}),
             "/api/knowledge/.backstage/actions/v1/actions/knowledge:read-doc/invoke",
-            json!({"entity":"component:default/rx-app","path":"guides/deploy.md","markdown":"# Deploy\n\nMerge, then sync.\n"}),
+            json!({"entity":"component:default/orchard-web","path":"guides/deploy.md","markdown":"# Deploy\n\nMerge, then sync.\n"}),
         ),
         (
             "backstage.read_doc",
-            json!({"entity":"component:default/rx-app"}),
+            json!({"entity":"component:default/orchard-web"}),
             "/api/knowledge/.backstage/actions/v1/actions/knowledge:read-doc/invoke",
-            json!({"entity":"component:default/rx-app","pages":["index.md","guides/deploy.md"]}),
+            json!({"entity":"component:default/orchard-web","pages":["index.md","guides/deploy.md"]}),
         ),
         (
             "backstage.get_entity",
@@ -98,9 +102,9 @@ fn each_capability_posts_its_action_and_prints_the_unwrapped_output() {
         ),
         (
             "backstage.find_entities",
-            json!({"filter":[{"kind":"component","spec.owner":"group:default/platform"},{"kind":"api"}],"text":"rx","fields":["metadata.name"],"limit":50,"cursor":"n1"}),
+            json!({"filter":[{"kind":"component","spec.owner":"group:default/platform"},{"kind":"api"}],"text":"orchard","fields":["metadata.name"],"limit":50,"cursor":"n1"}),
             "/api/knowledge/.backstage/actions/v1/actions/knowledge:find-entities/invoke",
-            json!({"entities":[{"metadata":{"name":"rx-app"}}],"totalItems":1}),
+            json!({"entities":[{"metadata":{"name":"orchard-web"}}],"totalItems":1}),
         ),
     ] {
         let native = scripted(reply(200, json!({ "output": output })));
@@ -117,7 +121,7 @@ fn each_capability_posts_its_action_and_prints_the_unwrapped_output() {
         assert_eq!(sent[0].method, "POST");
         assert_eq!(
             sent[0].uri,
-            format!("https://backstage.scientist.com{path}")
+            format!("https://backstage.example.test/proxy{path}")
         );
         assert_eq!(
             serde_json::from_slice::<Value>(&sent[0].body).unwrap(),
@@ -152,10 +156,10 @@ fn verbs_propose_the_capability_inputs() {
                 "--limit",
                 "12",
                 "--entity",
-                "component:default/rx-app",
+                "component:default/orchard-web",
             ],
             "backstage.retrieve",
-            json!({"query":"deploy","limit":12,"entity":"component:default/rx-app"}),
+            json!({"query":"deploy","limit":12,"entity":"component:default/orchard-web"}),
         ),
         (
             vec![
@@ -166,37 +170,41 @@ fn verbs_propose_the_capability_inputs() {
                 "--filter",
                 "kind=component",
                 "--filter",
-                "name=rx-app",
+                "name=orchard-web",
                 "--filter",
-                "name=rx-reveal",
+                "name=orchard-api",
                 "--cursor",
                 "c2",
             ],
             "backstage.search",
-            json!({"term":"PG::ConnectionBad","types":["software-catalog"],"filters":{"kind":"component","name":["rx-app","rx-reveal"]},"cursor":"c2"}),
+            json!({"term":"PG::ConnectionBad","types":["software-catalog"],"filters":{"kind":"component","name":["orchard-web","orchard-api"]},"cursor":"c2"}),
         ),
         (vec!["list-docs"], "backstage.list_docs", json!({})),
         (
             vec![
                 "list-docs",
-                "component:default/rx-app",
+                "component:default/orchard-web",
                 "--under",
                 "guides/",
                 "--match",
                 "deploy",
             ],
             "backstage.list_docs",
-            json!({"entity":"component:default/rx-app","folder":"guides/","match":"deploy"}),
+            json!({"entity":"component:default/orchard-web","folder":"guides/","match":"deploy"}),
         ),
         (
-            vec!["read-doc", "component:default/rx-app", "guides/deploy.md"],
+            vec![
+                "read-doc",
+                "component:default/orchard-web",
+                "guides/deploy.md",
+            ],
             "backstage.read_doc",
-            json!({"entity":"component:default/rx-app","path":"guides/deploy.md"}),
+            json!({"entity":"component:default/orchard-web","path":"guides/deploy.md"}),
         ),
         (
-            vec!["read-doc", "component:default/rx-app"],
+            vec!["read-doc", "component:default/orchard-web"],
             "backstage.read_doc",
-            json!({"entity":"component:default/rx-app"}),
+            json!({"entity":"component:default/orchard-web"}),
         ),
         (
             vec!["get-entity", "group:default/platform"],
@@ -224,10 +232,10 @@ fn verbs_propose_the_capability_inputs() {
                 "--filter-json",
                 r#"[{"kind":"component"},{"kind":"api"}]"#,
                 "--text",
-                "rx",
+                "orchard",
             ],
             "backstage.find_entities",
-            json!({"filter":[{"kind":"component"},{"kind":"api"}],"text":"rx"}),
+            json!({"filter":[{"kind":"component"},{"kind":"api"}],"text":"orchard"}),
         ),
         (vec!["find-entities"], "backstage.find_entities", json!({})),
     ] {
@@ -278,7 +286,7 @@ fn unknown_fields_never_reach_backstage() {
         ),
         ("backstage.find_entities", json!({"filter":{"kind":3}})),
     ] {
-        let native = Native::<Backstage>::new();
+        let native = configured();
         let run = native.call(capability, &input.to_string());
         assert_ne!(run.status, 0, "{capability}");
         assert!(run.stdout.is_empty());
@@ -309,9 +317,9 @@ fn backstage_errors_map_to_named_failures_with_its_message() {
         ),
         (
             404,
-            json!({"error":{"name":"NotFoundError","message":"No page guides/x.md for component:default/rx-app"}}),
+            json!({"error":{"name":"NotFoundError","message":"No page guides/x.md for component:default/orchard-web"}}),
             "not-found",
-            "backstage found nothing at that reference; check the entity and path against a list_docs or retrieve result (404: No page guides/x.md for component:default/rx-app)",
+            "backstage found nothing at that reference; check the entity and path against a list_docs or retrieve result (404: No page guides/x.md for component:default/orchard-web)",
         ),
         (
             502,
@@ -325,7 +333,7 @@ fn backstage_errors_map_to_named_failures_with_its_message() {
         let native = scripted(reply(status, body));
         let run = native.call(
             "backstage.read_doc",
-            &json!({"entity":"component:default/rx-app","path":"guides/x.md"}).to_string(),
+            &json!({"entity":"component:default/orchard-web","path":"guides/x.md"}).to_string(),
         );
         assert_eq!(run.status, if status == 400 { 2 } else { 1 });
         assert!(run.stdout.is_empty());
@@ -340,7 +348,7 @@ fn an_answer_without_output_is_an_invalid_response() {
         let native = scripted(reply(200, body));
         let run = native.call(
             "backstage.get_entity",
-            &json!({"entity":"component:default/rx-app"}).to_string(),
+            &json!({"entity":"component:default/orchard-web"}).to_string(),
         );
         assert_ne!(run.status, 0);
         assert!(run.stdout.is_empty());
@@ -352,21 +360,18 @@ fn an_answer_without_output_is_an_invalid_response() {
 }
 
 #[test]
-fn owner_base_url_prefixes_every_action_path() {
-    let native = Native::<Backstage>::new()
-        .settings(json!({"baseUrl":"https://backstage.example.test/proxy/"}))
-        .http(HttpScript::new(
-            "backstage.example.test",
-            "POST",
-            reply(200, json!({"output":{"entity":{}}})),
-        ));
-    let run = native.call(
-        "backstage.get_entity",
-        &json!({"entity":"component:default/rx-app"}).to_string(),
-    );
-    assert_eq!(run.status, 0, "{}", run.stderr);
-    assert_eq!(
-        native.requests()[0].uri,
-        "https://backstage.example.test/proxy/api/knowledge/.backstage/actions/v1/actions/knowledge:get-entity/invoke"
-    );
+fn omitted_and_empty_settings_require_base_url_before_http() {
+    for native in [
+        Native::<Backstage>::new(),
+        Native::<Backstage>::new().settings(json!({})),
+    ] {
+        let run = native.call("backstage.list_docs", "{}");
+        assert_ne!(run.status, 0);
+        assert!(run.stdout.is_empty());
+        assert!(native.requests().is_empty());
+        assert_eq!(
+            run.stderr.trim_end(),
+            "backstage: Set providerSettings.backstage.baseUrl to your Backstage URL"
+        );
+    }
 }

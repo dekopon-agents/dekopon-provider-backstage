@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 
-const ENTITY: &str = "Entity reference kind:namespace/name in lower case, e.g. component:default/rx-app; copy it from a retrieve, search or catalog result";
+const ENTITY: &str = "Entity reference kind:namespace/name in lower case, e.g. component:default/orchard-web; copy it from a retrieve, search or catalog result";
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -21,7 +21,7 @@ pub struct RetrieveInput {
     pub limit: Option<u8>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(
-        description = "Only this entity's docs, as kind:namespace/name, e.g. component:default/rx-app"
+        description = "Only this entity's docs, as kind:namespace/name, e.g. component:default/orchard-web"
     )]
     pub entity: Option<String>,
 }
@@ -45,7 +45,7 @@ pub struct SearchInput {
     pub types: Option<Vec<SearchType>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(
-        description = "Field filters on the hits, e.g. {\"kind\": \"component\"} or, for techdocs, {\"name\": \"rx-app\"}"
+        description = "Field filters on the hits, e.g. {\"kind\": \"component\"} or, for techdocs, {\"name\": \"orchard-web\"}"
     )]
     pub filters: Option<EntityFilter>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -58,7 +58,7 @@ pub struct SearchInput {
 pub struct ListDocsInput {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(
-        description = "Only this entity's pages, as kind:namespace/name, e.g. component:default/rx-app"
+        description = "Only this entity's pages, as kind:namespace/name, e.g. component:default/orchard-web"
     )]
     pub entity: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
