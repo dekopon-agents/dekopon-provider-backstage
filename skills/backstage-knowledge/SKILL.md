@@ -1,6 +1,6 @@
 ---
 name: backstage-knowledge
-description: Answer questions about scientist.com systems, services and practices from the Backstage knowledge base. Retrieve passages first, list every doc to survey or compare them, read the best pages whole, and use the catalog for owners and systems.
+description: Answer questions about systems, services and practices from the Backstage knowledge base. Retrieve passages first, list every doc to survey or compare them, read the best pages whole, and use the catalog for owners and systems.
 ---
 
 # Backstage knowledge
@@ -10,12 +10,12 @@ description: Answer questions about scientist.com systems, services and practice
 For a question in words, start with semantic retrieval over every TechDocs page:
 
 ```sh
-backstage retrieve 'how is rx deployed to production'
+backstage retrieve 'how is orchard-web deployed to production'
 ```
 
 Each passage carries `score`, `text`, `entity`, `path` and `url`. If the
 passages answer the question, cite each `url` and stop. Narrow to one entity's
-docs with `--entity component:default/rx-app`; ask for more passages with
+docs with `--entity component:default/orchard-web`; ask for more passages with
 `--limit` (up to 25) before rephrasing.
 
 ## List what exists
@@ -25,18 +25,17 @@ the wrong tool: it only returns pages that resemble the query. List them:
 
 ```sh
 backstage list-docs
-backstage list-docs component:default/rx-app --under guides
+backstage list-docs component:default/orchard-web --under guides
 backstage list-docs --match deploy
 ```
 
-The listing is complete and comes in one answer. Each page carries `entity`,
-`path`, `url` and `size` in bytes, and `total` counts the pages returned.
+Each page carries `entity`, `path`, `url` and `size` in bytes, and `total` counts
+the pages returned.
 `--match` looks at entity names and paths, not at page text. Nothing here says
 when a page was last edited.
 
-Reading every page costs roughly a token per four bytes, more than 200,000
-tokens for the whole knowledge base. Shortlist by name and size, then read the
-shortlist. When you judge or compare docs, say how many you listed and how
+Budget roughly one token per four bytes. Shortlist by name and size, then read
+the shortlist. When you judge or compare docs, say how many you listed and how
 many you read in full.
 
 ## Read the hits whole
@@ -46,7 +45,7 @@ or caveats, read the page it came from, passing its `entity` and `path`
 unchanged:
 
 ```sh
-backstage read-doc component:default/rx-app guides/deploy.md
+backstage read-doc component:default/orchard-web guides/deploy.md
 ```
 
 Omit the path to list an entity's pages, then read only the ones that matter.
@@ -60,7 +59,7 @@ message, use keyword search over TechDocs and the catalog:
 
 ```sh
 backstage search 'PG::ConnectionBad'
-backstage search rx-reveal --type software-catalog
+backstage search orchard-api --type software-catalog
 ```
 
 Page with `--cursor` set to the returned `nextCursor`.
@@ -71,7 +70,7 @@ For who owns something, what system it belongs to, its links and lifecycle,
 fetch the entity:
 
 ```sh
-backstage get-entity component:default/rx-app
+backstage get-entity component:default/orchard-web
 backstage find-entities --filter kind=component --filter spec.owner=group:default/platform --field metadata.name
 ```
 

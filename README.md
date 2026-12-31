@@ -1,6 +1,6 @@
 # Backstage provider for Dekopon
 
-`backstage` gives agents read-only access to the scientist.com knowledge base in Backstage: semantic retrieval over TechDocs, keyword search, a listing of every doc, whole doc pages and the software catalog. Each capability is one `POST <baseUrl>/api/<plugin>/.backstage/actions/v1/actions/<plugin>:<action>/invoke` with the input as the JSON body; stdout is the action's unwrapped `output` followed by a newline. The guest sets no `Authorization` header: the broker signs a per-call token for the route.
+`backstage` gives agents read-only access to your Backstage knowledge base: semantic retrieval over TechDocs, keyword search, a listing of every doc, whole doc pages and the software catalog. Each capability is one `POST <baseUrl>/api/<plugin>/.backstage/actions/v1/actions/<plugin>:<action>/invoke` with the input as the JSON body; stdout is the action's unwrapped `output` followed by a newline. The guest sets no `Authorization` header: the broker signs a per-call token for the route.
 
 | capability | command | action |
 |---|---|---|
@@ -15,7 +15,7 @@ All six are `ReadOnly`, `Low` risk. Backstage validates the input; a 400 fails a
 
 ## Operator contract
 
-`providerSettings.backstage.baseUrl` defaults to `https://backstage.scientist.com`. Grant `allowedHosts: [backstage.scientist.com]`, `allowedMethods: [POST]`, `maxRequests: 1`. Bind the route's `signedJwt` control credential with operation `backstage.bedrock` for the `/api/knowledge-rag/` prefix and `backstage.read` for `/api/knowledge/`.
+Set the required `providerSettings.backstage.baseUrl` to your Backstage URL, for example `https://backstage.example.test`. Match the host in the HTTP grant with `allowedHosts: [backstage.example.test]`, `allowedMethods: [POST]`, `maxRequests: 1`. Bind the route's `signedJwt` control credential with operation `backstage.bedrock` for the `/api/knowledge-rag/` prefix and `backstage.read` for `/api/knowledge/`.
 
 ## Local validation
 

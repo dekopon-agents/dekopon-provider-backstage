@@ -18,17 +18,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::io::Write;
 
-const BACKSTAGE: Base = Base::from_static("https://backstage.scientist.com");
-
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct BackstageSettings {
-    #[serde(default = "default_base")]
-    base_url: Base,
-}
-
-fn default_base() -> Base {
-    BACKSTAGE
+    base_url: Option<Base>,
 }
 
 pub struct Backstage;
@@ -42,7 +35,7 @@ pub struct FindEntities;
 impl Provider for Backstage {
     const ID: &'static str = "backstage";
     const COMMAND_WORDS: &'static [&'static str] = &["backstage"];
-    const DESCRIPTION: &'static str = "Read-only scientist.com knowledge base in Backstage: semantic TechDocs retrieval, keyword search, a listing of every doc, whole doc pages and the software catalog";
+    const DESCRIPTION: &'static str = "Read-only Backstage knowledge base: semantic TechDocs retrieval, keyword search, a listing of every doc, whole doc pages and the software catalog";
     type Args = commands::Args;
     type Capabilities = (Retrieve, Search, ListDocs, ReadDoc, GetEntity, FindEntities);
 
@@ -68,7 +61,10 @@ macro_rules! capability {
                 (settings, http): Self::Needs,
                 out: &mut Stdout,
             ) -> Result<(), ProviderError> {
-                let base = settings.into_inner().base_url;
+                let base = settings
+                    .into_inner()
+                    .base_url
+                    .ok_or_else(error::missing_base_url)?;
                 let output = invoke($plugin, $action, &input, &base, |request| {
                     http.send(request)
                 })?;
@@ -85,7 +81,7 @@ capability!(
     "knowledge-rag",
     "retrieve",
     RetrieveInput,
-    "Start here for any question about scientist.com systems, services or practices: semantic search over every TechDocs page, returning the best-matching passages with their entity and path. Read a promising hit in full with read_doc using that entity and path."
+    "Start here for any question about systems, services or practices: semantic search over every TechDocs page, returning the best-matching passages with their entity and path. Read a promising hit in full with read_doc using that entity and path."
 );
 capability!(
     Search,
@@ -101,7 +97,7 @@ capability!(
     "knowledge",
     "list-docs",
     ListDocsInput,
-    "List every TechDocs page with its entity, path, url and size in bytes; narrow by entity, folder or name. The whole knowledge base fits in one answer, so start here to survey, count or compare docs, and read pages with read_doc."
+    "List every TechDocs page with its entity, path, url and size in bytes; narrow by entity, folder or name. Start here to survey, count or compare docs, and read pages with read_doc."
 );
 capability!(
     ReadDoc,

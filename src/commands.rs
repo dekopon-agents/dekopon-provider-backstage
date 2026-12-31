@@ -9,22 +9,22 @@ use std::collections::BTreeMap;
 
 const FLOW: &str = "\
 Start with retrieve, then read the best hits whole:
-  backstage retrieve 'how do we deploy rx to production'
-  backstage read-doc component:default/rx-app guides/deploy.md
+  backstage retrieve 'how do we deploy orchard-web to production'
+  backstage read-doc component:default/orchard-web guides/deploy.md
 Use list-docs to see what exists, whole or by component, folder or name:
   backstage list-docs
-  backstage list-docs component:default/rx-app --under guides
+  backstage list-docs component:default/orchard-web --under guides
   backstage list-docs --match deploy
 Use search for exact names and error strings, and the catalog for owners and systems:
   backstage search 'PG::ConnectionBad'
-  backstage get-entity component:default/rx-app
+  backstage get-entity component:default/orchard-web
   backstage find-entities --filter kind=component --filter spec.owner=group:default/platform";
 
 #[derive(Parser)]
 #[command(
     name = "backstage",
     version,
-    about = "Read-only scientist.com knowledge base: TechDocs and the software catalog",
+    about = "Read-only Backstage knowledge base: TechDocs and the software catalog. One POST per command.",
     after_help = FLOW
 )]
 pub struct Args {
@@ -63,7 +63,7 @@ struct RetrieveArgs {
     #[arg(
         long,
         value_name = "REF",
-        help = "Only this entity's docs, e.g. component:default/rx-app"
+        help = "Only this entity's docs, e.g. component:default/orchard-web"
     )]
     entity: Option<String>,
 }
@@ -92,7 +92,7 @@ struct SearchArgs {
 struct ListDocsArgs {
     #[arg(
         value_name = "REF",
-        help = "Only this entity's pages, e.g. component:default/rx-app"
+        help = "Only this entity's pages, e.g. component:default/orchard-web"
     )]
     entity: Option<String>,
     #[arg(
@@ -113,7 +113,7 @@ struct ListDocsArgs {
 struct ReadDocArgs {
     #[arg(
         value_name = "REF",
-        help = "Entity reference, e.g. component:default/rx-app"
+        help = "Entity reference, e.g. component:default/orchard-web"
     )]
     entity: String,
     #[arg(

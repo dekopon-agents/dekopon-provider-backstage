@@ -30,6 +30,13 @@ impl Failure for ProviderError {
     }
 }
 
+pub(crate) fn missing_base_url() -> ProviderError {
+    ProviderError::fixed(
+        Code::INVALID_SETTINGS,
+        "backstage: Set providerSettings.backstage.baseUrl to your Backstage URL",
+    )
+}
+
 pub(crate) fn request_failed() -> ProviderError {
     ProviderError::fixed(
         Code::new("request-failed"),

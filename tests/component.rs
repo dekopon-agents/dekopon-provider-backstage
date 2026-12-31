@@ -1,6 +1,7 @@
 use dekopon_backstage_provider::Backstage;
+use dekopon_broker_host::BrokerHostError;
 use dekopon_provider_sdk::provider::{self, Response};
-use dekopon_provider_sdk_testkit::{Harness, HttpScript, conformance};
+use dekopon_provider_sdk_testkit::{Harness, HarnessError, HttpScript, conformance};
 use serde_json::{Value, json};
 use std::path::PathBuf;
 
@@ -21,11 +22,11 @@ const CALLS: [(&str, &str); 6] = [
 
 fn input(capability: &str) -> Value {
     match capability {
-        "backstage.retrieve" => json!({"query":"deploy rx","limit":2}),
-        "backstage.search" => json!({"term":"rx-app","types":["software-catalog"]}),
+        "backstage.retrieve" => json!({"query":"deploy orchard","limit":2}),
+        "backstage.search" => json!({"term":"orchard-web","types":["software-catalog"]}),
         "backstage.list_docs" => json!({"match":"deploy"}),
-        "backstage.read_doc" => json!({"entity":"component:default/rx-app","path":"index.md"}),
-        "backstage.get_entity" => json!({"entity":"component:default/rx-app"}),
+        "backstage.read_doc" => json!({"entity":"component:default/orchard-web","path":"index.md"}),
+        "backstage.get_entity" => json!({"entity":"component:default/orchard-web"}),
         _ => json!({"filter":{"kind":"component"},"limit":1}),
     }
 }
@@ -35,12 +36,17 @@ fn real_component_conforms_and_denies_ungranted_http() -> Result<(), Box<dyn std
     let path = component();
     conformance::<Backstage>(&path)?;
     for (capability, _) in CALLS {
-        assert!(
-            Harness::<Backstage>::get(&path)
-                .call(capability, input(capability))
-                .is_err(),
-            "{capability} has no HTTP grant"
-        );
+        let err = Harness::<Backstage>::get(&path)
+            .settings(json!({"baseUrl":"https://backstage.example.test"}))
+            .call(capability, input(capability))
+            .expect_err("no HTTP grant");
+        let HarnessError::Invocation(failure) = err else {
+            panic!("{capability}: {err}");
+        };
+        let BrokerHostError::HostCallRejected { reason, .. } = *failure.error else {
+            panic!("{capability}: {}", failure.error);
+        };
+        assert_eq!(reason.label(), "denied", "{capability}");
     }
     assert_eq!(Harness::<Backstage>::compiled_identities(), 1);
     Ok(())
@@ -62,16 +68,17 @@ fn real_component_invokes_each_action_once_and_unwraps_its_output()
         ));
         let origin = run.origin().expect("script origin").to_owned();
         let result = run
-            .settings(json!({ "baseUrl": origin }))
+            .settings(json!({ "baseUrl": format!("{origin}/proxy/") }))
             .call(capability, input(capability))?;
         assert_eq!(result.status, 0, "{capability}: {}", result.stderr);
         assert_eq!(result.http_calls.len(), 1);
         assert_eq!(serde_json::from_slice::<Value>(&result.stdout)?, output);
         let sent = result.http_request.expect("the request reached the script");
+        assert_eq!(sent.method, "POST");
         let plugin = action.split(':').next().unwrap_or_default();
         assert_eq!(
             sent.uri,
-            format!("{origin}/api/{plugin}/.backstage/actions/v1/actions/{action}/invoke")
+            format!("{origin}/proxy/api/{plugin}/.backstage/actions/v1/actions/{action}/invoke")
         );
         assert!(
             !sent
@@ -90,10 +97,10 @@ fn real_component_invokes_each_action_once_and_unwraps_its_output()
 #[test]
 fn real_component_rejects_invalid_settings_before_http() -> Result<(), Box<dyn std::error::Error>> {
     for settings in [
-        json!({"baseUrl":"backstage.scientist.com"}),
-        json!({"baseUrl":"https://backstage.scientist.com?x=1"}),
+        json!({"baseUrl":"backstage.example.test"}),
+        json!({"baseUrl":"https://backstage.example.test?x=1"}),
         json!({"baseUrl":null}),
-        json!({"token":"x"}),
+        json!({"baseUrl":"https://backstage.example.test","token":"x"}),
     ] {
         let run = Harness::<Backstage>::get(component())
             .settings(settings)
